@@ -11,6 +11,7 @@ import NextToken from "./NextToken";
 import Attention from "./Attention";
 import Stream from "./Stream";
 import Controls, { TOP_K_STEPS } from "./Controls";
+import Loader from "./Loader";
 
 export type Step = StepResult & { id: number; prompt: boolean };
 
@@ -120,9 +121,21 @@ export default function Viewer() {
   const stopAtRef = useRef<number>(Infinity);
   const autoplayed = useRef(false);
 
-  // Prefill: run the prompt through the model, token by token.
+  // the loader stays up for a beat even on a warm cache, then fades out
+  const [minElapsed, setMinElapsed] = useState(false);
+  const [loaderGone, setLoaderGone] = useState(false);
   useEffect(() => {
-    if (!engine) return;
+    const t = setTimeout(() => setMinElapsed(true), 1400);
+    return () => clearTimeout(t);
+  }, []);
+  const ready = !!engine && minElapsed;
+  useEffect(() => {
+    document.documentElement.classList.toggle("loading", !loaderGone);
+  }, [loaderGone]);
+
+  // Prefill: run the prompt through the model, token by token (autoplay waits for the loader).
+  useEffect(() => {
+    if (!engine || !ready) return;
     const timer = setTimeout(() => {
       const { model, tokenizer } = engine;
       const ids = tokenizer.encode(prompt).slice(0, model.config.block_size - 1);
@@ -141,7 +154,7 @@ export default function Viewer() {
       }
     }, 180);
     return () => clearTimeout(timer);
-  }, [engine, prompt, resetNonce]);
+  }, [engine, ready, prompt, resetNonce]);
 
   const append = useCallback(
     (forced?: number) => {
@@ -260,30 +273,25 @@ export default function Viewer() {
     return out;
   }, [attentionRow, steps, engine]);
 
+  // Loader is always the first child, so it keeps its state while the viewer mounts underneath.
+  const loader = loaderGone ? null : (
+    <Loader progress={progress} lines={boot} error={error} ready={ready} onGone={() => setLoaderGone(true)} />
+  );
+
   if (!engine) {
     return (
-      <section className="viewer boot">
-        <div className="boot-inner">
-          <div className="brand">TOKENVIEWER</div>
-          <div className="boot-bar">
-            <div style={{ transform: `scaleX(${progress})` }} />
-          </div>
-          <pre className="boot-log">
-            {boot.map((l, i) => (
-              <div key={i}>
-                <span className="dim">{String(i).padStart(2, "0")}</span> {l}
-              </div>
-            ))}
-            {error && <div className="signal">error · {error}</div>}
-          </pre>
-        </div>
-      </section>
+      <>
+        {loader}
+        <section className="viewer" />
+      </>
     );
   }
 
   const actualNext = index >= 0 && index + 1 < steps.length ? steps[index + 1].id : null;
 
   return (
+    <>
+    {loader}
     <section className="viewer">
       <header className="topbar">
         <div className="brand">TOKENVIEWER</div>
@@ -416,5 +424,6 @@ export default function Viewer() {
         block={block}
       />
     </section>
+    </>
   );
 }

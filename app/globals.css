@@ -62,36 +62,90 @@ kbd {
   color: var(--fg);
 }
 
-/* ───────────────────────── boot ───────────────────────── */
+/* ───────────────────────── loader ───────────────────────── */
 
-.boot {
-  display: grid;
-  place-items: center;
-}
-.boot-inner {
-  width: min(420px, 90vw);
-}
-.boot .brand {
-  margin-bottom: 20px;
-}
-.boot-bar {
-  height: 1px;
-  background: var(--line);
-  margin-bottom: 20px;
+html.loading {
   overflow: hidden;
 }
-.boot-bar > div {
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.loader.out {
+  opacity: 0;
+  pointer-events: none;
+}
+.loader-inner {
+  width: min(440px, 86vw);
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1), filter 0.7s;
+}
+.loader.out .loader-inner {
+  transform: scale(1.04);
+  filter: blur(4px);
+}
+.loader-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 28px;
+}
+.loader-pct {
+  font-size: 12px;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.matrix {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 28px;
+}
+.matrix span {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.08;
+  animation: fire 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes fire {
+  0%,
+  100% {
+    opacity: 0.08;
+    transform: scale(0.7);
+    background: #fff;
+  }
+  12% {
+    opacity: 1;
+    transform: scale(1);
+    background: var(--signal);
+  }
+  30% {
+    opacity: 0.35;
+    transform: scale(0.85);
+    background: #fff;
+  }
+}
+.loader-bar {
+  height: 1px;
+  background: var(--line);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.loader-bar > div {
   height: 100%;
   background: var(--fg);
   transform-origin: left;
-  transition: transform 0.15s linear;
+  transition: transform 0.3s ease-out;
 }
-.boot-log {
-  font-family: var(--mono);
-  font-size: 12px;
+.loader-log {
+  font-size: 11px;
   line-height: 1.9;
-  color: var(--fg);
-  min-height: 120px;
+  min-height: 63px;
 }
 
 /* ───────────────────────── viewer shell ───────────────────────── */
@@ -864,6 +918,71 @@ kbd {
   font-size: 11px;
 }
 
+.foot .credit {
+  color: var(--dim);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+.foot .credit:hover {
+  color: var(--fg);
+}
+
+/* ───────────────────────── 404 ───────────────────────── */
+
+.nf {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.nf-inner {
+  width: min(460px, 100%);
+}
+.nf-brand {
+  color: var(--fg);
+  text-decoration: none;
+}
+.nf-code {
+  font-size: 120px;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  margin: 48px 0 20px;
+  color: var(--signal);
+}
+.nf-lead {
+  font-size: 20px;
+  letter-spacing: -0.01em;
+  margin-bottom: 10px;
+}
+.nf-sub {
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+.nf-row {
+  display: grid;
+  grid-template-columns: 22px 96px minmax(0, 1fr) 46px;
+  gap: 10px;
+  align-items: center;
+  padding: 3px 0;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.nf-back {
+  display: inline-block;
+  margin-top: 36px;
+  font-size: 12px;
+  color: var(--fg);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line-strong);
+  padding-bottom: 2px;
+}
+.nf-back:hover {
+  color: var(--signal);
+  border-color: var(--signal);
+}
+
 /* ───────────────────────── responsive ───────────────────────── */
 
 @media (max-width: 1100px) {
@@ -949,7 +1068,7 @@ kbd {
   background: var(--rainbow);
   border-color: transparent;
 }
-.spectrum .boot-bar > div {
+.spectrum .loader-bar > div {
   background: var(--rainbow);
 }
 

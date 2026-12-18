@@ -193,6 +193,9 @@ export default function Build() {
         <footer className="foot mono dim">
           <span>tokenizer → nanoGPT → tokenviewer</span>
           <span>Built from scratch, from the tokenizer to the inference engine.</span>
+          <a className="credit" href="https://bernardoraposo.online" target="_blank" rel="noopener">
+            Built by Bernardo 👾
+          </a>
         </footer>
       </div>
     </section>

@@ -82,10 +82,10 @@ export const references = [
 ];
 
 export const presets = [
-  "Frodo looked at Sam and",
-  "Gandalf said",
-  "The Ring",
-  "In the morning the hobbits",
-  "Aragorn drew his sword",
-  "The road goes ever on",
+  "Frodo looked at Sam and ",
+  "Gandalf said ",
+  "The Ring ",
+  "In the morning the hobbits ",
+  "Aragorn drew his sword ",
+  "The road goes ever on ",
 ];
